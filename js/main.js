@@ -5,7 +5,7 @@ document.documentElement.classList.add('js');
 document.addEventListener('DOMContentLoaded',function(){
   var hd=document.getElementById('hd'),bar=document.getElementById('bar'),root=document.documentElement;
   function sc(){var y=window.scrollY,h=document.body.scrollHeight-innerHeight;
-  hd.classList.toggle('s',y>30);bar.style.transform='scaleX('+(h>0?y/h:0)+')';root.style.setProperty('--y',y)}
+  hd.classList.toggle('s',y>30);bar.style.transform='scaleX('+(h>0?y/h:0)+')'}
   addEventListener('scroll',sc,{passive:true});sc();
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
   document.querySelectorAll('.rv').forEach(function(el){io.observe(el)});
@@ -60,4 +60,21 @@ document.addEventListener('DOMContentLoaded',function(){
   var waBtn=document.getElementById('wa');
   function waVis(){waBtn.classList.toggle('show',window.scrollY>500)}
   addEventListener('scroll',waVis,{passive:true});waVis();
+  /* Menú móvil (botón hamburguesa) */
+  var menuBtn=document.getElementById('menuBtn'),navEl=document.getElementById('nav');
+  function setMenu(open){hd.classList.toggle('open',open);menuBtn.setAttribute('aria-expanded',open);menuBtn.setAttribute('aria-label',open?'Cerrar menú':'Abrir menú')}
+  menuBtn.addEventListener('click',function(){setMenu(!hd.classList.contains('open'))});
+  navEl.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function(){setMenu(false)})});
+  document.addEventListener('click',function(e){if(!hd.contains(e.target))setMenu(false)});
+  addEventListener('keydown',function(e){if(e.key==='Escape'){setMenu(false);menuBtn.focus()}});
+  matchMedia('(min-width:1021px)').addEventListener('change',function(){setMenu(false)});
+  /* Corriente por las pistas: la velocidad es constante y el punto se enciende cuando llega el pulso */
+  var SPEED=210,PAUSE=240;
+  var pads=document.querySelectorAll('.pd circle');
+  document.querySelectorAll('.pl use').forEach(function(u,i){
+    var len=document.querySelector(u.getAttribute('href')).getTotalLength();
+    var gap=len+PAUSE,T=(70+gap)/SPEED,d=-((i*2.3)%T);
+    u.style.setProperty('--gap',gap+'px');u.style.setProperty('--T',T+'s');u.style.setProperty('--d',d+'s');
+    if(pads[i]){pads[i].style.setProperty('--T',T+'s');pads[i].style.setProperty('--pd',(d+len/SPEED)+'s')}
+  });
 });
